@@ -11,6 +11,7 @@ export type Update = { version: string; build: string; app: string; media: strin
 export type Backup = { build: string; index: string; epub: string };
 export type WritableDirectory = FileSystemDirectoryHandle & {
   queryPermission(options: { mode: "readwrite" }): Promise<PermissionState>;
+  requestPermission(options: { mode: "readwrite" }): Promise<PermissionState>;
 };
 type Picker = (options: { mode: "readwrite"; id: string }) => Promise<WritableDirectory>;
 export function picker() {

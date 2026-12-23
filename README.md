@@ -12,9 +12,9 @@ Only trust a frontend whose publisher and code you trust. It has access to conve
 
 ## Updates
 
-**Settings → About → Split View** checks the public GitHub feed for your installed desktop version at startup and hourly. Choose **Update and reload** and select the same folder to grant write access. Save your drafts first. Enable **Install at startup** if you want to authorize automatic installation on a future launch. If permission expires, choose the folder again. No additional application, account token, or scheduled task is required on the desktop.
+**Settings → About → Split View** checks the public GitHub feed for your installed desktop version at startup and hourly. Choose **Update and reload** and select the same folder to grant write access. Save your drafts first. Enable **Install at startup** if you want to authorize automatic installation on a future launch. On Windows, Electron may require a click after restarting. Choose **Update and reload** in the notification to renew write access. If the folder has moved, choose it again. No additional application, account token, or scheduled task is required on the desktop.
 
-Updates are fetched over HTTPS from the repository compiled into the frontend. The updater verifies both ZIPs against the publisher's SHA-256 manifest and stages files in a separate build directory before switching the entry point. The manifest and files share the same trust boundary. **Roll back** restores the previous local build and turns off automatic installation. Never share a folder between channels.
+Updates are fetched over HTTPS from the repository compiled into the frontend. The updater verifies both ZIPs against the publisher's SHA-256 manifest and stages files in a separate build directory before switching the entry point. The manifest and files share the same trust boundary. **Roll back** restores the previous local build and turns off automatic installation. Keep the current and previous build folders for rollback. Older versions in `split-builds` are retained on disk. Never share a folder between channels.
 
 ## Split panes and migration
 

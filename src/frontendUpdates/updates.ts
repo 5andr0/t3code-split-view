@@ -121,9 +121,22 @@ export async function install(rollback = false, automatic = false) {
   set({ status: "installing" });
   let verified = false;
   try {
-    const root = automatic ? await folderPermission() : await selectFolder();
-    if (!root || (automatic && (await root.queryPermission({ mode: "readwrite" })) !== "granted"))
-      throw new Error("Select the folder again");
+    const remembered = state().automatic && !rollback;
+    const root = remembered ? await folderPermission() : await selectFolder();
+    if (!root) throw new Error("Select the folder again");
+    if (remembered) {
+      const options = { mode: "readwrite" } as const;
+      // Electron can restore the handle without its write grant after a restart.
+      // Only a deliberate update click can renew it.
+      const permission = automatic
+        ? await root.queryPermission(options)
+        : await root.requestPermission(options);
+      if (permission === "prompt" && automatic) {
+        set({ status: "available" });
+        return;
+      }
+      if (permission !== "granted") throw new Error("Folder access denied");
+    }
     const from = await verifyFolder(root, currentBuild);
     verified = true;
     await navigator.locks.request("split-view:install", async () => {
@@ -143,7 +156,7 @@ export async function install(rollback = false, automatic = false) {
       set({ status: "reloading" });
     });
   } catch (error) {
-    if (automatic && !verified) await toggleAutomatic(false);
+    if (!rollback && state().automatic && !verified) await toggleAutomatic(false);
     set({
       status:
         error instanceof DOMException && error.name === "AbortError"

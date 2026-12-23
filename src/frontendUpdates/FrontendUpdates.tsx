@@ -23,7 +23,9 @@ export function FrontendUpdateSettings({ version }: { version: string }) {
     checking: gt`Checking…`,
     current: gt`Up to Date`,
     missing: gt`No matching frontend build is published yet.`,
-    available: gt`Select the current frontend folder to install and reload. Save drafts first.`,
+    available: automatic
+      ? gt`Split View update available`
+      : gt`Select the current frontend folder to install and reload. Save drafts first.`,
     folder: gt`Select the folder containing the running frontend’s index.html.`,
     failed: gt`Update failed. The current frontend is still active.`,
     installing: gt`Installing…`,

@@ -5,7 +5,7 @@ import { managedUpdatesDenial } from "@t3tools/client-runtime/contract-labels";
 import { usePrimaryManagedPolicy } from "../state/managedPolicy";
 import { useDesktopUpdateState } from "../state/desktopUpdate";
 import { toastManager } from "../components/ui/toast";
-import { check, supported, useFrontendUpdates } from "./updates";
+import { check, install, supported, useFrontendUpdates } from "./updates";
 
 export function FrontendUpdateMonitor() {
   const version = useDesktopUpdateState()?.currentVersion;
@@ -16,6 +16,7 @@ export function FrontendUpdateMonitor() {
   const denied = managedUpdatesDenial(usePrimaryManagedPolicy(), useMessages());
   const title = gt`Split View update available`;
   const review = gt`Review`;
+  const update = gt`Update and reload`;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- check the GitHub feed on startup and while a desktop build is awaiting publication
   useEffect(() => {
     if (!supported || !enabled || !version || denied !== undefined) return;
@@ -24,15 +25,22 @@ export function FrontendUpdateMonitor() {
       const startup = !started.current;
       started.current = true;
       const available = await check(version, startup);
-      if (active && available && useFrontendUpdates.getState().status !== "reloading") {
+      const current = useFrontendUpdates.getState();
+      if (active && available && current.status !== "reloading") {
+        const resume = current.automatic && current.status === "available";
         toastManager.add({
           id: "split-view-update",
           type: "info",
           title,
           description: available.build,
           actionProps: {
-            children: review,
-            onClick: () => void navigate({ to: "/settings/about" }),
+            children: resume ? update : review,
+            onClick: () => {
+              if (resume && useFrontendUpdates.getState().available?.build === available.build) {
+                void install();
+              }
+              void navigate({ to: "/settings/about" });
+            },
           },
         });
       }
@@ -44,6 +52,6 @@ export function FrontendUpdateMonitor() {
       window.clearTimeout(first);
       window.clearInterval(interval);
     };
-  }, [enabled, version, denied, title, review, navigate]);
+  }, [enabled, version, denied, title, review, update, navigate]);
   return null;
 }
