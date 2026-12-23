@@ -1,0 +1,484 @@
+{
+  "de.json": {
+    "b00b84fd46d9ecba": "In geteilter Ansicht geöffnet",
+    "db4d919faebfa2c2": "Zeilenhöhe ändern",
+    "e76b3fb617d27eae": "Spaltenbreite ändern",
+    "0c2d67afec618afc": "Split View-Update verfügbar",
+    "80eea8bf570080ab": "Ansehen",
+    "a01f1fc1b433fa1c": "Teilfenster schließen",
+    "8ae05b41c945c89a": "Wird neu geladen…",
+    "04dfe9eb80c4d129": "Wähle die alte client-settings.json mit sidebarCustomFolders aus.",
+    "490bdcb821708275": [
+      [
+        "imported"
+      ],
+      " von ",
+      [
+        "total"
+      ],
+      " Threads importiert."
+    ],
+    "b064423d5442bdb2": [
+      "Bereit zum Importieren: ",
+      [
+        "count"
+      ],
+      ". Übersprungen: ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Eigene Ordner importieren…",
+    "597eb9205f164739": "Gruppen importieren",
+    "fa086b0de56d8e5a": "In dieser App ist kein Ordnerzugriff möglich.",
+    "6bb464666d35beac": "Zurücksetzen",
+    "84d7e6c3db278708": "Noch kein passender Frontend-Build veröffentlicht.",
+    "f5932b66787a4271": "Wähle zum Installieren und Neuladen den aktuellen Frontend-Ordner. Speichere zuerst deine Entwürfe.",
+    "7dbbddc33c735c64": "Wähle den Ordner mit der index.html des aktiven Frontends.",
+    "dbd02cfa25c9fcd7": "Update fehlgeschlagen. Das aktuelle Frontend bleibt aktiv.",
+    "36559a1b22641ae5": "Aktualisieren und neu laden",
+    "076ecbd7ed81427a": "Automatisch nach Split View-Updates suchen",
+    "be87dfc7464287aa": "Beim Start installieren",
+    "9cba685872c83832": "Wähle den Frontend-Ordner für automatische Updates. Nach der Installation wird das Fenster neu geladen."
+  },
+  "en.json": {
+    "b00b84fd46d9ecba": "Open in split view",
+    "db4d919faebfa2c2": "Resize rows",
+    "e76b3fb617d27eae": "Resize columns",
+    "0c2d67afec618afc": "Split View update available",
+    "80eea8bf570080ab": "Review",
+    "a01f1fc1b433fa1c": "Close split pane",
+    "8ae05b41c945c89a": "Reloading…",
+    "04dfe9eb80c4d129": "Choose the old client-settings.json containing sidebarCustomFolders.",
+    "490bdcb821708275": [
+      "Imported ",
+      [
+        "imported"
+      ],
+      " of ",
+      [
+        "total"
+      ],
+      " threads."
+    ],
+    "b064423d5442bdb2": [
+      "Ready to import ",
+      [
+        "count"
+      ],
+      ". Skipped ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Import custom folders…",
+    "597eb9205f164739": "Import groups",
+    "fa086b0de56d8e5a": "Folder access is unavailable in this app.",
+    "6bb464666d35beac": "Roll back",
+    "84d7e6c3db278708": "No matching frontend build is published yet.",
+    "f5932b66787a4271": "Select the current frontend folder to install and reload. Save drafts first.",
+    "7dbbddc33c735c64": "Select the folder containing the running frontend’s index.html.",
+    "dbd02cfa25c9fcd7": "Update failed. The current frontend is still active.",
+    "36559a1b22641ae5": "Update and reload",
+    "076ecbd7ed81427a": "Check for Split View updates automatically",
+    "be87dfc7464287aa": "Install at startup",
+    "9cba685872c83832": "Choose the frontend folder to allow automatic updates. The window will reload when an update is installed."
+  },
+  "es.json": {
+    "b00b84fd46d9ecba": "Abierto en vista dividida",
+    "db4d919faebfa2c2": "Cambiar altura de filas",
+    "e76b3fb617d27eae": "Cambiar ancho de columnas",
+    "0c2d67afec618afc": "Actualización de Split View disponible",
+    "80eea8bf570080ab": "Revisar",
+    "a01f1fc1b433fa1c": "Cerrar panel",
+    "8ae05b41c945c89a": "Recargando…",
+    "04dfe9eb80c4d129": "Elige el archivo client-settings.json anterior que contiene sidebarCustomFolders.",
+    "490bdcb821708275": [
+      "Se importaron ",
+      [
+        "imported"
+      ],
+      " de ",
+      [
+        "total"
+      ],
+      " hilos."
+    ],
+    "b064423d5442bdb2": [
+      "Listos para importar: ",
+      [
+        "count"
+      ],
+      ". Omitidos: ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Importar carpetas personalizadas…",
+    "597eb9205f164739": "Importar grupos",
+    "fa086b0de56d8e5a": "Esta aplicación no permite acceder a carpetas.",
+    "6bb464666d35beac": "Revertir",
+    "84d7e6c3db278708": "Aún no se ha publicado una versión compatible de la interfaz.",
+    "f5932b66787a4271": "Elige la carpeta de la interfaz actual para instalar y recargar. Guarda tus borradores primero.",
+    "7dbbddc33c735c64": "Elige la carpeta que contiene el archivo index.html de la interfaz en uso.",
+    "dbd02cfa25c9fcd7": "Error al actualizar. La interfaz actual sigue activa.",
+    "36559a1b22641ae5": "Actualizar y recargar",
+    "076ecbd7ed81427a": "Buscar actualizaciones de Split View automáticamente",
+    "be87dfc7464287aa": "Instalar al iniciar",
+    "9cba685872c83832": "Elige la carpeta de la interfaz para permitir actualizaciones automáticas. La ventana se recargará al instalar una actualización."
+  },
+  "fr.json": {
+    "b00b84fd46d9ecba": "Ouvert en vue fractionnée",
+    "db4d919faebfa2c2": "Redimensionner les lignes",
+    "e76b3fb617d27eae": "Redimensionner les colonnes",
+    "0c2d67afec618afc": "Mise à jour de Split View disponible",
+    "80eea8bf570080ab": "Examiner",
+    "a01f1fc1b433fa1c": "Fermer le volet",
+    "8ae05b41c945c89a": "Rechargement…",
+    "04dfe9eb80c4d129": "Choisissez l’ancien fichier client-settings.json contenant sidebarCustomFolders.",
+    "490bdcb821708275": [
+      "Fils importés : ",
+      [
+        "imported"
+      ],
+      " sur ",
+      [
+        "total"
+      ],
+      "."
+    ],
+    "b064423d5442bdb2": [
+      "Prêts à importer : ",
+      [
+        "count"
+      ],
+      ". Ignorés : ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Importer des dossiers personnalisés…",
+    "597eb9205f164739": "Importer les groupes",
+    "fa086b0de56d8e5a": "L’accès aux dossiers est indisponible dans cette application.",
+    "6bb464666d35beac": "Restaurer",
+    "84d7e6c3db278708": "Aucune version compatible de l’interface n’est encore publiée.",
+    "f5932b66787a4271": "Choisissez le dossier de l’interface actuelle pour installer et recharger. Enregistrez d’abord vos brouillons.",
+    "7dbbddc33c735c64": "Choisissez le dossier contenant le fichier index.html de l’interface active.",
+    "dbd02cfa25c9fcd7": "Échec de la mise à jour. L’interface actuelle reste active.",
+    "36559a1b22641ae5": "Mettre à jour et recharger",
+    "076ecbd7ed81427a": "Rechercher automatiquement les mises à jour de Split View",
+    "be87dfc7464287aa": "Installer au démarrage",
+    "9cba685872c83832": "Choisissez le dossier de l’interface pour autoriser les mises à jour automatiques. La fenêtre se rechargera après l’installation."
+  },
+  "ja.json": {
+    "b00b84fd46d9ecba": "分割表示で開いています",
+    "db4d919faebfa2c2": "行の高さを変更",
+    "e76b3fb617d27eae": "列の幅を変更",
+    "0c2d67afec618afc": "Split View の更新があります",
+    "80eea8bf570080ab": "確認",
+    "a01f1fc1b433fa1c": "分割ペインを閉じる",
+    "8ae05b41c945c89a": "再読み込み中…",
+    "04dfe9eb80c4d129": "sidebarCustomFolders を含む以前の client-settings.json を選択してください。",
+    "490bdcb821708275": [
+      [
+        "total"
+      ],
+      " 件中 ",
+      [
+        "imported"
+      ],
+      " 件のスレッドをインポートしました。"
+    ],
+    "b064423d5442bdb2": [
+      "インポート可能: ",
+      [
+        "count"
+      ],
+      " 件。スキップ: ",
+      [
+        "skipped"
+      ],
+      " 件。"
+    ],
+    "86e44cf1ccc4e949": "カスタムフォルダーをインポート…",
+    "597eb9205f164739": "グループをインポート",
+    "fa086b0de56d8e5a": "このアプリではフォルダーにアクセスできません。",
+    "6bb464666d35beac": "前の版に戻す",
+    "84d7e6c3db278708": "対応するフロントエンドはまだ公開されていません。",
+    "f5932b66787a4271": "下書きを保存してから、現在のフロントエンドのフォルダーを選択してインストールし、再読み込みしてください。",
+    "7dbbddc33c735c64": "使用中のフロントエンドの index.html があるフォルダーを選択してください。",
+    "dbd02cfa25c9fcd7": "更新できませんでした。現在のフロントエンドを引き続き使用します。",
+    "36559a1b22641ae5": "更新して再読み込み",
+    "076ecbd7ed81427a": "Split View の更新を自動的に確認",
+    "be87dfc7464287aa": "起動時にインストール",
+    "9cba685872c83832": "自動更新を許可するにはフロントエンドのフォルダーを選択してください。更新後にウィンドウが再読み込みされます。"
+  },
+  "ko.json": {
+    "b00b84fd46d9ecba": "분할 보기에서 열림",
+    "db4d919faebfa2c2": "행 높이 조절",
+    "e76b3fb617d27eae": "열 너비 조절",
+    "0c2d67afec618afc": "Split View 업데이트 사용 가능",
+    "80eea8bf570080ab": "검토",
+    "a01f1fc1b433fa1c": "분할 창 닫기",
+    "8ae05b41c945c89a": "다시 로드 중…",
+    "04dfe9eb80c4d129": "sidebarCustomFolders가 포함된 이전 client-settings.json 파일을 선택하세요.",
+    "490bdcb821708275": [
+      "스레드 ",
+      [
+        "total"
+      ],
+      "개 중 ",
+      [
+        "imported"
+      ],
+      "개를 가져왔습니다."
+    ],
+    "b064423d5442bdb2": [
+      "가져올 항목: ",
+      [
+        "count"
+      ],
+      "개. 건너뛴 항목: ",
+      [
+        "skipped"
+      ],
+      "개."
+    ],
+    "86e44cf1ccc4e949": "사용자 지정 폴더 가져오기…",
+    "597eb9205f164739": "그룹 가져오기",
+    "fa086b0de56d8e5a": "이 앱에서는 폴더에 접근할 수 없습니다.",
+    "6bb464666d35beac": "이전 버전 복원",
+    "84d7e6c3db278708": "호환되는 프런트엔드 빌드가 아직 게시되지 않았습니다.",
+    "f5932b66787a4271": "먼저 초안을 저장한 후 현재 프런트엔드 폴더를 선택하여 설치하고 다시 로드하세요.",
+    "7dbbddc33c735c64": "실행 중인 프런트엔드의 index.html이 있는 폴더를 선택하세요.",
+    "dbd02cfa25c9fcd7": "업데이트에 실패했습니다. 현재 프런트엔드는 계속 활성 상태입니다.",
+    "36559a1b22641ae5": "업데이트 후 다시 로드",
+    "076ecbd7ed81427a": "Split View 업데이트 자동 확인",
+    "be87dfc7464287aa": "시작 시 설치",
+    "9cba685872c83832": "자동 업데이트를 허용하려면 프런트엔드 폴더를 선택하세요. 설치 후 창이 다시 로드됩니다."
+  },
+  "pl.json": {
+    "b00b84fd46d9ecba": "Otwarty w widoku dzielonym",
+    "db4d919faebfa2c2": "Zmień wysokość wierszy",
+    "e76b3fb617d27eae": "Zmień szerokość kolumn",
+    "0c2d67afec618afc": "Dostępna aktualizacja Split View",
+    "80eea8bf570080ab": "Sprawdź",
+    "a01f1fc1b433fa1c": "Zamknij panel",
+    "8ae05b41c945c89a": "Ponowne ładowanie…",
+    "04dfe9eb80c4d129": "Wybierz stary plik client-settings.json zawierający sidebarCustomFolders.",
+    "490bdcb821708275": [
+      "Zaimportowane wątki: ",
+      [
+        "imported"
+      ],
+      " z ",
+      [
+        "total"
+      ],
+      "."
+    ],
+    "b064423d5442bdb2": [
+      "Do zaimportowania: ",
+      [
+        "count"
+      ],
+      ". Pominięto: ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Importuj własne foldery…",
+    "597eb9205f164739": "Importuj grupy",
+    "fa086b0de56d8e5a": "Ta aplikacja nie ma dostępu do folderów.",
+    "6bb464666d35beac": "Przywróć",
+    "84d7e6c3db278708": "Nie opublikowano jeszcze zgodnej wersji interfejsu.",
+    "f5932b66787a4271": "Zapisz szkice i wybierz folder bieżącego interfejsu, aby zainstalować aktualizację i odświeżyć okno.",
+    "7dbbddc33c735c64": "Wybierz folder zawierający plik index.html używanego interfejsu.",
+    "dbd02cfa25c9fcd7": "Aktualizacja nie powiodła się. Bieżący interfejs pozostaje aktywny.",
+    "36559a1b22641ae5": "Aktualizuj i odśwież",
+    "076ecbd7ed81427a": "Automatycznie sprawdzaj aktualizacje Split View",
+    "be87dfc7464287aa": "Instaluj przy uruchomieniu",
+    "9cba685872c83832": "Wybierz folder interfejsu, aby zezwolić na automatyczne aktualizacje. Po instalacji okno zostanie odświeżone."
+  },
+  "pt-BR.json": {
+    "b00b84fd46d9ecba": "Aberta em visualização dividida",
+    "db4d919faebfa2c2": "Redimensionar linhas",
+    "e76b3fb617d27eae": "Redimensionar colunas",
+    "0c2d67afec618afc": "Atualização do Split View disponível",
+    "80eea8bf570080ab": "Revisar",
+    "a01f1fc1b433fa1c": "Fechar painel",
+    "8ae05b41c945c89a": "Recarregando…",
+    "04dfe9eb80c4d129": "Selecione o antigo arquivo client-settings.json que contém sidebarCustomFolders.",
+    "490bdcb821708275": [
+      "Foram importadas ",
+      [
+        "imported"
+      ],
+      " de ",
+      [
+        "total"
+      ],
+      " conversas."
+    ],
+    "b064423d5442bdb2": [
+      "Prontas para importar: ",
+      [
+        "count"
+      ],
+      ". Ignoradas: ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Importar pastas personalizadas…",
+    "597eb9205f164739": "Importar grupos",
+    "fa086b0de56d8e5a": "O acesso a pastas não está disponível neste aplicativo.",
+    "6bb464666d35beac": "Restaurar",
+    "84d7e6c3db278708": "Ainda não foi publicada uma versão compatível da interface.",
+    "f5932b66787a4271": "Selecione a pasta da interface atual para instalar e recarregar. Salve os rascunhos primeiro.",
+    "7dbbddc33c735c64": "Selecione a pasta que contém o index.html da interface em uso.",
+    "dbd02cfa25c9fcd7": "A atualização falhou. A interface atual continua ativa.",
+    "36559a1b22641ae5": "Atualizar e recarregar",
+    "076ecbd7ed81427a": "Buscar atualizações do Split View automaticamente",
+    "be87dfc7464287aa": "Instalar ao iniciar",
+    "9cba685872c83832": "Selecione a pasta da interface para permitir atualizações automáticas. A janela será recarregada após a instalação."
+  },
+  "ru.json": {
+    "b00b84fd46d9ecba": "Открыто в разделённом режиме",
+    "db4d919faebfa2c2": "Изменить высоту строк",
+    "e76b3fb617d27eae": "Изменить ширину столбцов",
+    "0c2d67afec618afc": "Доступно обновление Split View",
+    "80eea8bf570080ab": "Посмотреть",
+    "a01f1fc1b433fa1c": "Закрыть панель",
+    "8ae05b41c945c89a": "Перезагрузка…",
+    "04dfe9eb80c4d129": "Выберите старый файл client-settings.json с разделом sidebarCustomFolders.",
+    "490bdcb821708275": [
+      "Импортировано обсуждений: ",
+      [
+        "imported"
+      ],
+      " из ",
+      [
+        "total"
+      ],
+      "."
+    ],
+    "b064423d5442bdb2": [
+      "Готово к импорту: ",
+      [
+        "count"
+      ],
+      ". Пропущено: ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Импортировать пользовательские папки…",
+    "597eb9205f164739": "Импортировать группы",
+    "fa086b0de56d8e5a": "У приложения нет доступа к папкам.",
+    "6bb464666d35beac": "Откатить",
+    "84d7e6c3db278708": "Совместимая сборка интерфейса ещё не опубликована.",
+    "f5932b66787a4271": "Сохраните черновики и выберите папку текущего интерфейса для установки и перезагрузки.",
+    "7dbbddc33c735c64": "Выберите папку с файлом index.html работающего интерфейса.",
+    "dbd02cfa25c9fcd7": "Обновить не удалось. Текущий интерфейс по-прежнему активен.",
+    "36559a1b22641ae5": "Обновить и перезагрузить",
+    "076ecbd7ed81427a": "Автоматически проверять обновления Split View",
+    "be87dfc7464287aa": "Устанавливать при запуске",
+    "9cba685872c83832": "Выберите папку интерфейса для автоматических обновлений. После установки обновления окно перезагрузится."
+  },
+  "sv.json": {
+    "b00b84fd46d9ecba": "Öppen i delad vy",
+    "db4d919faebfa2c2": "Ändra radhöjd",
+    "e76b3fb617d27eae": "Ändra kolumnbredd",
+    "0c2d67afec618afc": "Uppdatering för Split View tillgänglig",
+    "80eea8bf570080ab": "Granska",
+    "a01f1fc1b433fa1c": "Stäng delruta",
+    "8ae05b41c945c89a": "Läser in igen…",
+    "04dfe9eb80c4d129": "Välj den gamla filen client-settings.json som innehåller sidebarCustomFolders.",
+    "490bdcb821708275": [
+      "Importerade ",
+      [
+        "imported"
+      ],
+      " av ",
+      [
+        "total"
+      ],
+      " trådar."
+    ],
+    "b064423d5442bdb2": [
+      "Redo att importera: ",
+      [
+        "count"
+      ],
+      ". Överhoppade: ",
+      [
+        "skipped"
+      ],
+      "."
+    ],
+    "86e44cf1ccc4e949": "Importera egna mappar…",
+    "597eb9205f164739": "Importera grupper",
+    "fa086b0de56d8e5a": "Mappåtkomst är inte tillgänglig i appen.",
+    "6bb464666d35beac": "Återställ",
+    "84d7e6c3db278708": "Det finns ännu ingen kompatibel version av gränssnittet.",
+    "f5932b66787a4271": "Välj mappen för det aktuella gränssnittet för att installera och läsa in igen. Spara utkast först.",
+    "7dbbddc33c735c64": "Välj mappen med index.html för det aktiva gränssnittet.",
+    "dbd02cfa25c9fcd7": "Uppdateringen misslyckades. Det nuvarande gränssnittet är fortfarande aktivt.",
+    "36559a1b22641ae5": "Uppdatera och läs in igen",
+    "076ecbd7ed81427a": "Sök automatiskt efter uppdateringar för Split View",
+    "be87dfc7464287aa": "Installera vid start",
+    "9cba685872c83832": "Välj gränssnittets mapp för att tillåta automatiska uppdateringar. Fönstret läses in igen efter installationen."
+  },
+  "zh.json": {
+    "b00b84fd46d9ecba": "已在分屏视图中打开",
+    "db4d919faebfa2c2": "调整行高",
+    "e76b3fb617d27eae": "调整列宽",
+    "0c2d67afec618afc": "Split View 有可用更新",
+    "80eea8bf570080ab": "查看",
+    "a01f1fc1b433fa1c": "关闭分屏窗格",
+    "8ae05b41c945c89a": "正在重新加载…",
+    "04dfe9eb80c4d129": "请选择包含 sidebarCustomFolders 的旧版 client-settings.json 文件。",
+    "490bdcb821708275": [
+      "已导入 ",
+      [
+        "imported"
+      ],
+      " 个对话，共 ",
+      [
+        "total"
+      ],
+      " 个。"
+    ],
+    "b064423d5442bdb2": [
+      "可导入 ",
+      [
+        "count"
+      ],
+      " 个，已跳过 ",
+      [
+        "skipped"
+      ],
+      " 个。"
+    ],
+    "86e44cf1ccc4e949": "导入自定义文件夹…",
+    "597eb9205f164739": "导入分组",
+    "fa086b0de56d8e5a": "此应用无法访问文件夹。",
+    "6bb464666d35beac": "回退",
+    "84d7e6c3db278708": "尚未发布匹配的前端版本。",
+    "f5932b66787a4271": "请先保存草稿，再选择当前前端文件夹以安装并重新加载。",
+    "7dbbddc33c735c64": "请选择包含当前前端 index.html 的文件夹。",
+    "dbd02cfa25c9fcd7": "更新失败，当前前端仍在运行。",
+    "36559a1b22641ae5": "更新并重新加载",
+    "076ecbd7ed81427a": "自动检查 Split View 更新",
+    "be87dfc7464287aa": "启动时安装",
+    "9cba685872c83832": "选择前端文件夹以允许自动更新。安装更新后，窗口将重新加载。"
+  }
+}

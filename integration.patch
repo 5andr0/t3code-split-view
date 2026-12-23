@@ -1,0 +1,494 @@
+diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
+index 07fdf0d4be65e7a01824b7a462d4895c8e3b2d2d..0b919abe9e3ee34570121ba77d048a272eed0804 100644
+--- a/apps/web/src/components/ChatView.tsx
++++ b/apps/web/src/components/ChatView.tsx
+@@ -182,2 +182,3 @@ import { BackgroundThreadContext } from "./chat/backgroundThread";
+ import { WorkspaceMutationIdContext } from "./chat/ChatMarkdownMedia";
++import { SplitPaneContext } from "../splitViewStore";
+ import { useLocation, useNavigate } from "@tanstack/react-router";
+@@ -1381,3 +1382,5 @@ export default function ChatView(props: ChatViewProps) {
+   const shouldUsePlanSidebarSheet = prefersPlanSidebarSheet && rightPanelState.maximized !== true;
+-  const activeRightPanelSurface = rightPanelState.isOpen
++  const inactiveSplitPane = use(SplitPaneContext)?.active === false;
++  const rightPanelOpen = rightPanelState.isOpen && !inactiveSplitPane;
++  const activeRightPanelSurface = rightPanelOpen
+     ? (rightPanelState.surfaces.find((surface) => surface.id === rightPanelState.activeSurfaceId) ??
+@@ -1396,3 +1399,2 @@ export default function ChatView(props: ChatViewProps) {
+   const previewPanelOpen = activeRightPanelSurface?.kind === "preview" && browserAvailable;
+-  const rightPanelOpen = rightPanelState.isOpen;
+   const { active: panelAnimationsActive, durationMs: panelAnimationDurationMs } =
+@@ -2428,3 +2430,3 @@ export default function ChatView(props: ChatViewProps) {
+   const canvasPreview = useThreadPreviewCanvasSource(activeThreadRef, shownPreviewMiniPlayer);
+-  const detailsCardThread = embedded ? null : activeThreadRef;
++  const detailsCardThread = embedded || inactiveSplitPane ? null : activeThreadRef;
+   const threadPanelInlineOpen = useRightPanelStore((state) =>
+@@ -4129,3 +4131,3 @@ export default function ChatView(props: ChatViewProps) {
+   const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
+-  const panelLayoutControls = (
++  const panelLayoutControls = inactiveSplitPane ? null : (
+     <WorkspaceTitlebarControls
+@@ -4211,2 +4213,3 @@ export default function ChatView(props: ChatViewProps) {
+               activeThreadTitle={activeThread.title}
++              group={serverConfig?.settings.threadGroupsEnabled ? activeThreadShell?.group : null}
+               activeThreadLinkOrigin={
+@@ -4766,3 +4769,3 @@ export default function ChatView(props: ChatViewProps) {
+ 
+-            {embedded ? null : (
++            {embedded || inactiveSplitPane ? null : (
+               <>
+diff --git a/apps/web/src/components/Sidebar.tsx b/apps/web/src/components/Sidebar.tsx
+index 86f2d196f6bccdd56bf6fe0ce9b0f4b7490e26ed..4039db40324d4ac0b8d0d787be49ce9498c99336 100644
+--- a/apps/web/src/components/Sidebar.tsx
++++ b/apps/web/src/components/Sidebar.tsx
+@@ -1 +1,6 @@
++import {
++  placeThreadInSplitPane,
++  useSplitPaneThreadKeys,
++  type SplitPlacement,
++} from "../splitViewStore";
+ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+@@ -8,2 +13,3 @@ import {
+   dropThreadContext,
++  splitDropAt,
+   endThreadContextDrag,
+@@ -1819,2 +1825,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+   const readOpensPullRequestsInRightPanel = useStableCallback(() => routeThreadRef !== null);
++  const splitRoute = routeTarget?.kind === "server" ? routeTarget.threadRef : null;
++  const splitPaneKeys = useSplitPaneThreadKeys(splitRoute);
++  const openInSplit = (ref: ScopedThreadRef, placement: SplitPlacement) => {
++    if (placeThreadInSplitPane(ref, placement, splitRoute) === "navigate") {
++      void navigateToThread(ref);
++    }
++  };
++
+   const handleThreadClick = (event: ReactMouseEvent, threadRef: ScopedThreadRef) => {
+@@ -1828,3 +1842,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+         : null;
+-    if (isModClick) {
++    if (isModClick && !isMobile && splitRoute && !isThreadPoppedOut(threadRef)) {
++      event.preventDefault();
++      openInSplit(threadRef, { kind: "auto" });
++      return;
++    }
++    if (isModClick || event.altKey) {
+       event.preventDefault();
+@@ -2197,3 +2216,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+     restoreDragScroll();
+-    dropThreadContext(point, contextDragThreads());
++    const refs = contextDragThreads();
++    if (!dropThreadContext(point, refs) && refs.length === 1 && !isThreadPoppedOut(refs[0]!)) {
++      const drop = splitDropAt(point);
++      if (drop) openInSplit(refs[0]!, drop.placement);
++    }
+     return true;
+@@ -3380,48 +3403,55 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+         const wasPoppedOut = isThreadPoppedOut(threadRef);
++        const menu = buildSidebarThreadMenuItems(
++          {
++            canOperate: readEnvironmentScope(
++              threadRef.environmentId,
++              AuthOrchestrationOperateScope,
++            ),
++            canTriage: threadTriagePermitted(threadRef.environmentId),
++            ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
++              ? { grouped: !!thread.group }
++              : {}),
++            branch: thread.branch ?? null,
++            isPinned,
++            isSettled,
++            isSnoozed,
++            canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
++            isRegeneratingTitle,
++            isRunning: !threadRuntimeCanArchive(thread.runtime),
++            hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
++            canShareWithGuest: appAtomRegistry.get(canShareWithGuestAtom(threadRef.environmentId)),
++            canMoveWorkspace: canMoveThreadWorkspace(thread),
++            canContinueElsewhere:
++              threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
++            canTurnIntoProject: canTurnThreadIntoProject(threadRef),
++            canRename: !fromSearch,
++            // With Labs off, an open window still offers its way back.
++            canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
++            isPoppedOut: wasPoppedOut,
++            ...(threadKey === routeThreadKey
++              ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
++              : {}),
++            supports: {
++              settlement: configLoaded,
++              snooze: configLoaded,
++              pinning: configLoaded,
++              titleRegeneration: configLoaded,
++            },
++            snoozePresets,
++            confirmsDelete: confirmThreadDelete,
++          },
++          messages,
++        );
+         const clicked = await settlePromise(() =>
+           api.contextMenu.show(
+-            buildSidebarThreadMenuItems(
+-              {
+-                canOperate: readEnvironmentScope(
+-                  threadRef.environmentId,
+-                  AuthOrchestrationOperateScope,
+-                ),
+-                canTriage: threadTriagePermitted(threadRef.environmentId),
+-                ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
+-                  ? { grouped: !!thread.group }
+-                  : {}),
+-                branch: thread.branch ?? null,
+-                isPinned,
+-                isSettled,
+-                isSnoozed,
+-                canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
+-                isRegeneratingTitle,
+-                isRunning: !threadRuntimeCanArchive(thread.runtime),
+-                hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
+-                canShareWithGuest: appAtomRegistry.get(
+-                  canShareWithGuestAtom(threadRef.environmentId),
+-                ),
+-                canMoveWorkspace: canMoveThreadWorkspace(thread),
+-                canContinueElsewhere:
+-                  threadCanStartHandoff(thread.handoff) &&
+-                  readCanMoveThreads(threadRef.environmentId),
+-                canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+-                canRename: !fromSearch,
+-                // With Labs off, an open window still offers its way back.
+-                canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
+-                isPoppedOut: wasPoppedOut,
+-                ...(threadKey === routeThreadKey
+-                  ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
+-                  : {}),
+-                supports: {
+-                  settlement: configLoaded,
+-                  snooze: configLoaded,
+-                  pinning: configLoaded,
+-                  titleRegeneration: configLoaded,
+-                },
+-                snoozePresets,
+-                confirmsDelete: confirmThreadDelete,
+-              },
+-              messages,
+-            ),
++            [
++              ...(!isMobile &&
++              splitRoute &&
++              !wasPoppedOut &&
++              !splitPaneKeys.has(threadKey) &&
++              threadKey !== routeThreadKey
++                ? [{ id: "split" as const, label: gt`Open in split view` }]
++                : []),
++              ...menu,
++            ],
+             position,
+@@ -3432,2 +3462,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+         if (clicked._tag === "Failure" || clicked.value === null) return;
++        if (clicked.value === "split") {
++          openInSplit(threadRef, { kind: "auto" });
++          return;
++        }
+         if (
+@@ -4101,2 +4135,3 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
+                           variant={rowVariant}
++                          inSplitPane={splitPaneKeys.has(threadKey)}
+                           lastInGroup={
+diff --git a/apps/web/src/components/ThreadRouteView.tsx b/apps/web/src/components/ThreadRouteView.tsx
+index 1e5ac2c2b3eab3b5a2a3b5e1c8ca1392f8d74c2e..041d77c3066f72a8913e6183534029fbff7bbdce 100644
+--- a/apps/web/src/components/ThreadRouteView.tsx
++++ b/apps/web/src/components/ThreadRouteView.tsx
+@@ -15,2 +15,3 @@ import { useEffect, useState } from "react";
+ import ChatView from "./ChatView";
++import { SplitPaneHeaderControls } from "./chat/SplitPaneHeaderControls";
+ import { PoppedOutThreadState } from "./ThreadPopoutHost";
+@@ -21,2 +22,3 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "
+ import { SidebarInset } from "./ui/sidebar";
++import { cn } from "../lib/utils";
+ import { useComposerDraftStore } from "../composerDraftStore";
+@@ -88,2 +90,5 @@ export function ThreadRouteView({
+   background = false,
++  secondary = false,
++  onMissing,
++  fillParent = false,
+ }: {
+@@ -91,3 +96,10 @@ export function ThreadRouteView({
+   background?: boolean;
++  // T3 Code Custom: the split pane the URL does not show. Interactive, but it never
++  // navigates and its global shortcuts stand down.
++  secondary?: boolean;
++  onMissing?: () => void;
++  // Sized by a split pane instead of the viewport.
++  fillParent?: boolean;
+ }) {
++  const passive = background || secondary;
+   const navigate = useNavigate();
+@@ -182,2 +194,3 @@ export function ThreadRouteView({
+ 
++  const blocked = hiddenByTagFilter || (offShellBlocked && unlistedThread !== null);
+   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears pending file drops and navigates the router home once a server thread is confirmed missing
+@@ -187,7 +200,8 @@ export function ThreadRouteView({
+     }
+-    if (renderState === "missing") {
++    if (renderState === "missing" || (onMissing && blocked)) {
+       const { clearPendingFileDropsForThread } = useSidebarPendingFileDropStore.getState();
+       clearPendingFileDropsForThread(target.threadRef);
++      onMissing?.();
+       // A navigation under way, such as archive opening the project's draft, is not replaced.
+-      if (!background && !navigating) {
++      if (!passive && !navigating) {
+         void navigate({ to: "/", replace: true });
+@@ -195,3 +209,3 @@ export function ThreadRouteView({
+     }
+-  }, [background, bootstrapComplete, navigate, navigating, renderState, target]);
++  }, [passive, bootstrapComplete, navigate, navigating, onMissing, renderState, target, blocked]);
+ 
+@@ -280,9 +294,20 @@ export function ThreadRouteView({
+     <SidebarInset
+-      className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
++      className={cn(
++        "min-h-0 overflow-hidden overscroll-y-none",
++        fillParent ? "h-full" : "h-svh md:h-dvh",
++      )}
+       inert={background}
+     >
+-      <BackgroundThreadContext value={background}>
++      {/* T3 Code Custom: a secondary split pane is passive (no shortcuts, no redirect) but
++          stays visible, so only `background` hides it. */}
++      <BackgroundThreadContext value={passive}>
+         <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
+       </BackgroundThreadContext>
+-      {background ? null : redirect}
++      {target.kind === "server" &&
++      (poppedOut || renderState === "unreachable" || loadFailure || blocked) ? (
++        <div className="absolute end-3 top-3 z-10">
++          <SplitPaneHeaderControls />
++        </div>
++      ) : null}
++      {passive ? null : redirect}
+     </SidebarInset>
+diff --git a/apps/web/src/components/chat/ChatHeader.tsx b/apps/web/src/components/chat/ChatHeader.tsx
+index 80eb2b4a99da5694a5b9e112f61fd0e5a6dad9f8..7400a50e132a6d3fe8bafa775d18fd9aa3f492c7 100644
+--- a/apps/web/src/components/chat/ChatHeader.tsx
++++ b/apps/web/src/components/chat/ChatHeader.tsx
+@@ -5,2 +5,3 @@ import {
+   type ThreadId,
++  type ThreadGroup,
+ } from "@t3tools/contracts";
+@@ -56,2 +57,3 @@ import { GuestShareIndicator } from "./GuestShareControls";
+ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
++import { SplitPaneHeaderControls } from "./SplitPaneHeaderControls";
+ 
+@@ -61,2 +63,3 @@ interface ChatHeaderProps {
+   activeThreadTitle: string;
++  group?: ThreadGroup | null | undefined;
+   activeThreadLinkOrigin?: string | null | undefined;
+@@ -87,2 +90,3 @@ export const ChatHeader = memo(function ChatHeader({
+   activeThreadTitle,
++  group,
+   activeThreadLinkOrigin,
+@@ -297,3 +301,3 @@ export const ChatHeader = memo(function ChatHeader({
+       className={cn(
+-        "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
++        "@container/chat-header flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
+         rightPanelOpen ? "pr-10" : "pr-24",
+@@ -457,2 +461,3 @@ export const ChatHeader = memo(function ChatHeader({
+       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
++      <SplitPaneHeaderControls group={group} />
+     </div>
+diff --git a/apps/web/src/components/chat/ThreadContextDragGhost.tsx b/apps/web/src/components/chat/ThreadContextDragGhost.tsx
+index e233bb18f28769070a611c2efba3003a72a4e658..9f50fa71319c55b3097f5d1e61b5141bcbc8b81c 100644
+--- a/apps/web/src/components/chat/ThreadContextDragGhost.tsx
++++ b/apps/web/src/components/chat/ThreadContextDragGhost.tsx
+@@ -11,17 +11,26 @@ export function ThreadContextDragGhost() {
+   return createPortal(
+-    <div
+-      aria-hidden="true"
+-      className="pointer-events-none fixed left-0 top-0 z-[100] flex max-w-72 items-center gap-2 rounded-lg border bg-popover px-3 py-2 text-sm shadow-lg"
+-      style={{ transform: `translate(${ghost.x + 12}px, ${ghost.y + 12}px)` }}
+-    >
+-      <MessagesSquareIcon className="size-4 shrink-0 text-secondary-label" />
+-      <span className="truncate" dir={textDirection(ghost.title)}>
+-        {ghost.title}
+-      </span>
+-      {ghost.count > 1 ? (
+-        <span className="shrink-0 rounded-full bg-muted px-1.5 text-xs text-secondary-label">
+-          +{ghost.count - 1}
+-        </span>
++    <>
++      {ghost.split ? (
++        <div
++          aria-hidden
++          className="pointer-events-none fixed z-50 bg-primary/10 ring-2 ring-primary/70 ring-inset"
++          style={ghost.split.bounds}
++        />
+       ) : null}
+-    </div>,
++      <div
++        aria-hidden="true"
++        className="pointer-events-none fixed left-0 top-0 z-[100] flex max-w-72 items-center gap-2 rounded-lg border bg-popover px-3 py-2 text-sm shadow-lg"
++        style={{ transform: `translate(${ghost.x + 12}px, ${ghost.y + 12}px)` }}
++      >
++        <MessagesSquareIcon className="size-4 shrink-0 text-secondary-label" />
++        <span className="truncate" dir={textDirection(ghost.title)}>
++          {ghost.title}
++        </span>
++        {ghost.count > 1 ? (
++          <span className="shrink-0 rounded-full bg-muted px-1.5 text-xs text-secondary-label">
++            +{ghost.count - 1}
++          </span>
++        ) : null}
++      </div>
++    </>,
+     document.body,
+diff --git a/apps/web/src/components/chat/threadContextDrag.ts b/apps/web/src/components/chat/threadContextDrag.ts
+index 8c16191657e4ca8480f4a85f0b4f51a111cc2fdd..20433356470c2e3bb14e9bfa6aa47b4276106294 100644
+--- a/apps/web/src/components/chat/threadContextDrag.ts
++++ b/apps/web/src/components/chat/threadContextDrag.ts
+@@ -1 +1,2 @@
++import type { SplitPlacement } from "../../splitViewStore";
+ import type { EnvironmentId } from "@t3tools/contracts";
+@@ -37,3 +38,30 @@ const DROP_OVER_ATTRIBUTE = "data-thread-context-over";
+ 
++export function splitDropAt(point: { x: number; y: number }) {
++  const pane = document
++    .elementFromPoint(point.x, point.y)
++    ?.closest<HTMLElement>("[data-split-drop]");
++  const paneId = pane?.dataset.splitPane;
++  if (!pane || !paneId) return null;
++  const { left, top, width, height } = pane.getBoundingClientRect();
++  const x = (point.x - left) / width;
++  const y = (point.y - top) / height;
++  let placement: SplitPlacement = { kind: "replace", paneId };
++  if (pane.hasAttribute("data-split-beside") && (x < 0.25 || x > 0.75)) {
++    placement = { kind: "beside", paneId, side: x < 0.5 ? "left" : "right" };
++  } else if (pane.hasAttribute("data-split-stack") && (y < 0.3 || y > 0.7)) {
++    placement = { kind: "stack", paneId, side: y < 0.5 ? "top" : "bottom" };
++  }
++  return {
++    placement,
++    bounds: {
++      left: placement.kind === "beside" && placement.side === "right" ? left + width / 2 : left,
++      top: placement.kind === "stack" && placement.side === "bottom" ? top + height / 2 : top,
++      width: placement.kind === "beside" ? width / 2 : width,
++      height: placement.kind === "stack" ? height / 2 : height,
++    },
++  };
++}
++
+ export interface ThreadContextDragGhost {
++  readonly split: ReturnType<typeof splitDropAt>;
+   readonly x: number;
+@@ -84,3 +112,8 @@ export function moveThreadContextDrag(
+   }
+-  setGhost({ x: point.x, y: point.y, ...label });
++  setGhost({
++    x: point.x,
++    y: point.y,
++    ...label,
++    split: !target && label.count === 1 ? splitDropAt(point) : null,
++  });
+ }
+diff --git a/apps/web/src/components/chat/useComposerSend.ts b/apps/web/src/components/chat/useComposerSend.ts
+index 02450ff27fa333b72c9b65fca9f63f683d97b93f..94856680adb4b6d38fa17825fa004669fcfc133d 100644
+--- a/apps/web/src/components/chat/useComposerSend.ts
++++ b/apps/web/src/components/chat/useComposerSend.ts
+@@ -1740,3 +1740,5 @@ export function useComposerSend(input: ComposerSendInput) {
+           interactionMode: DEFAULT_INTERACTION_MODE,
+-          dispatchMode: turnDispatchMode,
++          // T3 Code Custom: the server rejects a steer sent before the agent's turn starts or
++          // as it ends. "auto" steers a running turn and queues in those gaps instead.
++          dispatchMode: turnDispatchMode === "steer" ? "auto" : turnDispatchMode,
+           ...(freshArm === undefined ? {} : { freshContext: true }),
+diff --git a/apps/web/src/components/settings/LabsSettingsPanel.tsx b/apps/web/src/components/settings/LabsSettingsPanel.tsx
+index f22987b0abbf1b3758c104a3ee8787c446c2db98..b43b08625c3d2fffd7aefde8b6eea987bca7720d 100644
+--- a/apps/web/src/components/settings/LabsSettingsPanel.tsx
++++ b/apps/web/src/components/settings/LabsSettingsPanel.tsx
+@@ -33,2 +33,3 @@ import {
+ } from "./settingsLayout";
++import { FolderImport } from "./FolderImport";
+ import { useSearchableSetting } from "./settingsSearch";
+@@ -182,3 +183,5 @@ function ThreadGroupsRow() {
+       }
+-    />
++    >
++      {settings.threadGroupsEnabled ? <FolderImport /> : null}
++    </SettingsRow>
+   );
+diff --git a/apps/web/src/components/settings/SettingsPanels.tsx b/apps/web/src/components/settings/SettingsPanels.tsx
+index 9e2061d5560c9e5d0dabaf968312060c6cf9d2ba..147ea250d91e897d12fb46f6c36ad1c6f88986d4 100644
+--- a/apps/web/src/components/settings/SettingsPanels.tsx
++++ b/apps/web/src/components/settings/SettingsPanels.tsx
+@@ -48,2 +48,3 @@ import { AboutVersionTitle } from "./AboutVersionTitle";
+ import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
++import { FrontendUpdateSettings } from "../../frontendUpdates/FrontendUpdates";
+ import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
+@@ -461,2 +462,5 @@ function AboutVersionSection() {
+       ) : null}
++      {hasDesktopBridge && updateState && updatesDenial === undefined ? (
++        <FrontendUpdateSettings version={updateState.currentVersion} />
++      ) : null}
+       {hasDesktopBridge ? <CliCommandSettingsRow /> : null}
+diff --git a/apps/web/src/components/sidebar/SidebarThreadRow.tsx b/apps/web/src/components/sidebar/SidebarThreadRow.tsx
+index 69bbc10899c6191d0066a07c9b48557ecd41252f..c113e8a09d15b5d0d69223c00c1a5785a3717c18 100644
+--- a/apps/web/src/components/sidebar/SidebarThreadRow.tsx
++++ b/apps/web/src/components/sidebar/SidebarThreadRow.tsx
+@@ -1 +1,2 @@
++import { Columns2Icon } from "lucide-react";
+ import { formatModelSlugName } from "@t3tools/shared/model";
+@@ -881,2 +882,3 @@ type SidebarThreadRowProps = {
+   thread: SidebarThreadSummary;
++  inSplitPane?: boolean;
+   // "folder" is a one-line row inside a boring sidebar project folder;
+@@ -1513,2 +1515,5 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
+     props.isPinned && (!sortable?.isDragging || (props.dragOverPinned && props.dropVerb === null));
++  const splitIndicator = props.inSplitPane ? (
++    <Columns2Icon aria-label={gt`Open in split view`} className="size-3 shrink-0 text-primary" />
++  ) : null;
+   const pinIndicator = showPin ? (
+@@ -2012,2 +2017,3 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
+             ) : null}
++            {splitIndicator}
+             {pinIndicator}
+@@ -2236,2 +2242,3 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
+                   label for the wider row controls. */}
++              {splitIndicator}
+               {pinIndicator}
+diff --git a/apps/web/src/routes/__root.tsx b/apps/web/src/routes/__root.tsx
+index c1e51217d7a3ee7804f214dd6f516f188939fe36..bd0d458b44692d8bbaa231596999f71659204608 100644
+--- a/apps/web/src/routes/__root.tsx
++++ b/apps/web/src/routes/__root.tsx
+@@ -51,2 +51,4 @@ import { AnchoredToastProvider, ToastProvider } from "../components/ui/toast";
+ import { isElectron } from "../env";
++import { isSplitViewOpen } from "../splitViewStore";
++import { FrontendUpdateMonitor } from "../frontendUpdates/FrontendUpdateMonitor";
+ import { useClientSettings } from "../hooks/useSettings";
+@@ -167,2 +169,3 @@ function RootRouteView() {
+           <RootRouteBranch />
++          <FrontendUpdateMonitor />
+         </SharedTooltipProvider>
+@@ -418,3 +421,4 @@ function EventRouter({
+ 
+-      if (readPathname() !== "/") {
++      // T3 Code Custom: an open split returns "/" to its active pane instead.
++      if (readPathname() !== "/" || isSplitViewOpen()) {
+         return;
+diff --git a/apps/web/src/routes/_chat.tsx b/apps/web/src/routes/_chat.tsx
+index c65ed390288f818bb15f970e553ea6828189e5c0..b98e48e5ab387ccdfb1cf7f138b87a0888f2c829 100644
+--- a/apps/web/src/routes/_chat.tsx
++++ b/apps/web/src/routes/_chat.tsx
+@@ -2,3 +2,3 @@ import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+ 
+-import { ThreadRouteView } from "../components/ThreadRouteView";
++import { SplitChatView, SplitViewIndexRedirect } from "../components/SplitChatView";
+ import { GlobalVoiceInputIndicator } from "../components/chat/GlobalVoiceInputIndicator";
+@@ -20,3 +20,3 @@ function ChatRouteLayout() {
+       {shownTarget ? (
+-        <ThreadRouteView target={shownTarget} background={modalOpen} />
++        <SplitChatView target={shownTarget} background={modalOpen} />
+       ) : modalOpen ? (
+@@ -24,3 +24,5 @@ function ChatRouteLayout() {
+       ) : (
+-        <Outlet />
++        <SplitViewIndexRedirect>
++          <Outlet />
++        </SplitViewIndexRedirect>
+       )}

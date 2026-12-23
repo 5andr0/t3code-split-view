@@ -1,0 +1,147 @@
+name: Build Split View
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Desktop version without v (leave blank for both latest channels)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.event_name }}-${{ inputs.version || 'latest' }}
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - name: Find published upstream tags
+        id: versions
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          def refs(repo, kind):
+              rows = subprocess.check_output(["git", "ls-remote", "--refs", kind, f"https://github.com/{repo}.git"], text=True)
+              return {line.split("/")[-1] for line in rows.splitlines()}
+          tags = [t[1:] for t in refs("pingdotgg/t3code","--tags") if re.fullmatch(r"v\d+\.\d+\.\d+(-nightly\.\d+\.\d+)?", t)]
+          requested = os.environ["REQUESTED"]
+          if requested:
+              if requested not in tags:
+                  raise ValueError("No matching official desktop tag")
+              versions = [requested]
+          else:
+              versions = [max((t for t in tags if ("-nightly." in t) == nightly), key=lambda v: tuple(map(int,re.findall(r"\d+",v)))) for nightly in (False,True)]
+          if os.environ["GITHUB_EVENT_NAME"] == "schedule":
+              branches = refs(os.environ["GITHUB_REPOSITORY"],"--heads")
+              versions = [v for v in versions if "build-v"+v not in branches]
+          print(versions)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("versions="+json.dumps(versions),file=out)
+          PY
+
+  build:
+    needs: discover
+    if: needs.discover.outputs.versions != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.discover.outputs.versions) }}
+    env:
+      APP_VERSION: ${{ matrix.version }}
+      VITE_SPLIT_REPOSITORY: ${{ github.repository }}
+      T3CODE_WEB_SOURCEMAP: "0"
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: pingdotgg/t3code
+          ref: refs/tags/v${{ matrix.version }}
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: overlay
+          persist-credentials: false
+      - name: Merge frontend modules
+        run: |
+          git fetch --no-tags --depth=1 --filter=blob:none origin 67ee179b5bcfe8d8110bb62283f41c4f1304204d
+          git show 67ee179b5bcfe8d8110bb62283f41c4f1304204d:apps/web/src/components/ChatView.tsx >/dev/null
+          python overlay/ci/apply.py
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile --filter @t3tools/web... --filter @t3tools/monorepo
+      - name: Check frontend
+        run: |
+          vp test run apps/web/src/frontendUpdates/installer.logic.test.ts apps/web/src/components/settings/folderImport.logic.test.ts apps/web/src/components/desktopUpdate.logic.test.ts
+          vp exec effect-tsgo tsc --noEmit -p apps/web/tsconfig.json
+      - name: Compile and package
+        run: |
+          (cd apps/web && vp build --base "/split-builds/$APP_VERSION-$GITHUB_RUN_ID/")
+          python overlay/ci/package.py apps/web/dist output "$APP_VERSION" "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: frontend-${{ matrix.version }}
+          path: output/
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    needs: [discover, build]
+    if: always() && !cancelled() && needs.discover.result == 'success' && needs.discover.outputs.versions != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.discover.outputs.versions) }}
+    concurrency: publish-${{ matrix.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: frontend-${{ matrix.version }}
+          path: output
+      - name: Publish verified archives
+        working-directory: output
+        env:
+          VERSION: ${{ matrix.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="build-v$VERSION"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then
+            git fetch --depth=1 origin "$branch"
+            prior=$(git show FETCH_HEAD:manifest.json | jq -r .build)
+            if (( ${prior##*-} >= GITHUB_RUN_ID )); then exit 0; fi
+            git reset --mixed FETCH_HEAD
+          fi
+          git add -- manifest.json app.zip media.zip
+          git commit -qm "Build $VERSION from $GITHUB_SHA"
+          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false)
+          if [[ $VERSION == *-nightly.* ]]; then args+=(--prerelease); fi
+          gh release create "split-$VERSION-$GITHUB_RUN_ID" Split-View.zip "${args[@]}" --title "Split View · $VERSION" --notes "Unofficial desktop frontend for version $VERSION. Extract into a new folder and choose View → Use Custom Frontend. Source revision $GITHUB_SHA."
+          git push origin "HEAD:refs/heads/$branch"
