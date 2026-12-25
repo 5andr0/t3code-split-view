@@ -1,4 +1,4 @@
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { T, useGT } from "gt-react";
 import { useRef, useState } from "react";
 import { readVisibleThreadShells } from "../../state/entities";

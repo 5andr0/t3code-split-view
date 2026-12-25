@@ -1,6 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { threadGroupName } from "@t3tools/client-runtime/state/thread-groups";
-import { ProjectIconColor, ThreadGroup } from "@t3tools/contracts";
+import { ProjectIconColor } from "@t3tools/contracts/project";
+import { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import * as Schema from "effect/Schema";
 
 const folders = Schema.Struct({

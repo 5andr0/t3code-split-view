@@ -1,4 +1,4 @@
-import type { ThreadGroup } from "@t3tools/contracts";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
 import { XIcon } from "lucide-react";
 import { use } from "react";
@@ -7,7 +7,11 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { SplitPaneContext } from "../../splitViewStore";
 import { Button } from "../ui/button";
 
-export function SplitPaneHeaderControls({ group }: { group?: ThreadGroup | null | undefined }) {
+export interface SplitPaneHeaderProps {
+  group?: ThreadGroup | null | undefined;
+}
+
+export function SplitPaneHeaderControls({ group }: SplitPaneHeaderProps) {
   const gt = useGT();
   const splitPane = use(SplitPaneContext);
   if (splitPane === null) return null;

@@ -24,6 +24,6 @@ Enable native thread groups in Labs for each target environment. In All projects
 
 ## Publishing
 
-GitHub Actions checks upstream tags every 20 minutes. A push to main rebuilds the latest stable and Nightly. Run **Build Split View** manually for any other exact version. A merge conflict or failed build blocks publication for that version. Each successful build produces a portable archive and a version-specific update feed. GitHub may delay scheduled runs or pause them after 60 days of repository inactivity.
+GitHub Actions checks upstream tags once a day at 04:17 UTC. A push to main rebuilds the latest stable and Nightly. Run **Build Split View** manually for any other exact version. A merge conflict or failed build blocks publication for that version. Each successful build produces a portable archive and a version-specific update feed. GitHub may delay scheduled runs or pause them after 60 days of repository inactivity.
 
-The integration patch targets upstream commit `67ee179b5bcfe8d8110bb62283f41c4f1304204d`. New web modules live in `src/`. Translations merge by key, preserving upstream copy. The build jobs have read-only repository access. Only the separate publishing job can write releases and feeds.
+The integration patch targets upstream commit `67ee179b5bcfe8d8110bb62283f41c4f1304204d`. New web modules live in `src/`. The build uses the contract exports available in the target checkout. Translations merge by key, preserving upstream copy. The build jobs have read-only repository access. Only the separate publishing job can write releases and feeds.
